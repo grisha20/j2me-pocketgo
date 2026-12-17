@@ -227,15 +227,16 @@ def build_host() -> Path:
     out_exe = BUILD_DIR / "host" / f"j2me_host{host_tc['exe_suffix']}"
     hdr_t = newest_header_mtime()
 
+    posix_defs = ["-D_GNU_SOURCE=1"] if sdk.host_platform()[0] != "windows" else []
     cflags = list(host_tc["cc"]) + [
         "-std=c99", "-O2",
         "-Wall", "-Wextra", "-Wno-unused-parameter",
         "-Wno-missing-field-initializers",
-    ]
+    ] + posix_defs
     cxxflags = list(host_tc["cxx"]) + [
         "-std=c++17", "-O2", "-fno-exceptions", "-fno-rtti",
         "-Wall", "-Wno-unused-parameter",
-    ]
+    ] + posix_defs
 
     objs = []
     jobs = []

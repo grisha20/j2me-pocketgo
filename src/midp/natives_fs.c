@@ -17,17 +17,19 @@
 #include <direct.h>
 #include <sys/stat.h>
 #include <windows.h>
-#define MKDIR(p) _mkdir(p)
-#define STAT_T   struct _stat
-#define STAT_FN  _stat
+#define MKDIR(p)       _mkdir(p)
+#define STAT_T         struct _stat
+#define STAT_FN        _stat
+#define IS_DIR_MODE(m) (((m) & _S_IFDIR) != 0)
 #else
 #include <dirent.h>
 #include <strings.h>
 #include <sys/stat.h>
 #include <unistd.h>
-#define MKDIR(p) mkdir((p), 0755)
-#define STAT_T   struct stat
-#define STAT_FN  stat
+#define MKDIR(p)       mkdir((p), 0755)
+#define STAT_T         struct stat
+#define STAT_FN        stat
+#define IS_DIR_MODE(m) S_ISDIR(m)
 #endif
 
 static void mkdirs_p(const char *path)
@@ -128,7 +130,7 @@ static int F_isDir(Thread *t, Slot *args, Slot *ret)
     char path[512];
     STAT_T st;
     ret[0].i = (resolve_sandbox_path(args[0].ref, path, sizeof path) &&
-                STAT_FN(path, &st) == 0 && (st.st_mode & S_IFDIR)) ? 1 : 0;
+                STAT_FN(path, &st) == 0 && IS_DIR_MODE(st.st_mode)) ? 1 : 0;
     return NATIVE_OK;
 }
 
@@ -139,7 +141,7 @@ static int F_fileSize(Thread *t, Slot *args, Slot *ret)
     STAT_T st;
     jlong sz = -1;
     if (resolve_sandbox_path(args[0].ref, path, sizeof path) &&
-        STAT_FN(path, &st) == 0 && !(st.st_mode & S_IFDIR))
+        STAT_FN(path, &st) == 0 && !IS_DIR_MODE(st.st_mode))
         sz = (jlong)st.st_size;
     slot_set_long(ret, sz);
     return NATIVE_OK;
@@ -192,7 +194,7 @@ static int F_mkdir(Thread *t, Slot *args, Slot *ret)
     }
     mkdirs_p(path);
     STAT_T st;
-    ret[0].i = (STAT_FN(path, &st) == 0 && (st.st_mode & S_IFDIR)) ? 1 : 0;
+    ret[0].i = (STAT_FN(path, &st) == 0 && IS_DIR_MODE(st.st_mode)) ? 1 : 0;
     return NATIVE_OK;
 }
 
@@ -210,9 +212,9 @@ static int F_delete(Thread *t, Slot *args, Slot *ret)
         return NATIVE_OK;
     }
 #ifdef _WIN32
-    int ok = (st.st_mode & S_IFDIR) ? (_rmdir(path) == 0) : (remove(path) == 0);
+    int ok = IS_DIR_MODE(st.st_mode) ? (_rmdir(path) == 0) : (remove(path) == 0);
 #else
-    int ok = (st.st_mode & S_IFDIR) ? (rmdir(path) == 0) : (unlink(path) == 0);
+    int ok = IS_DIR_MODE(st.st_mode) ? (rmdir(path) == 0) : (unlink(path) == 0);
 #endif
     ret[0].i = ok ? 1 : 0;
     return NATIVE_OK;
@@ -350,7 +352,7 @@ static int F_list(Thread *t, Slot *args, Slot *ret)
             char full[640];
             snprintf(full, sizeof full, "%s/%s", path, n);
             STAT_T st;
-            bool is_dir = (STAT_FN(full, &st) == 0 && (st.st_mode & S_IFDIR));
+            bool is_dir = (STAT_FN(full, &st) == 0 && IS_DIR_MODE(st.st_mode));
             size_t nl = strlen(n) + (is_dir ? 2u : 1u);
             if (used + nl + 1 > cap) {
                 cap *= 2;
