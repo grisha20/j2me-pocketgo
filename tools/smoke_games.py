@@ -31,7 +31,7 @@ CASES = [
     (
         "f2f",
         "2-Fast-2-Furious_J2ME_EN_v052.jar",
-        ["--screen", "176x208", "--scale", "fit", "--run-ms", "5000",
+        ["--screen", "208x208", "--scale", "fit", "--run-ms", "5000",
          "--keys", "1500:-6,1650:-6:up,3000:-5,3150:-5:up"],
     ),
     (

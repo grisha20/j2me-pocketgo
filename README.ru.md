@@ -21,7 +21,7 @@
 | Devil May Cry 3D | Mascot Capsule v3, ROT90 | 24 (меню) | 5.4 МБ |
 | Aladdin 2 | MIDP 2.0 + AMR | 33 | 3.4 МБ |
 | Revival 2 | MIDP 2.0 | 22 | 3.4 МБ |
-| 2 Fast 2 Furious | MIDP 2.0, 176x208 | 21 | 4.8 МБ |
+| 2 Fast 2 Furious | MIDP 2.0, 208x208 | 21 | 4.8 МБ |
 | Gothic 3 | MIDP 2.0, ROT90 | 10 | 3.8 МБ |
 
 Подробнее в [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md).

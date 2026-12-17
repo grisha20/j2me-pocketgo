@@ -26,6 +26,7 @@ static const ScreenPreset g_screen_presets[] = {
     {0,   0,   "Auto"},
     {320, 240, "320x240"},
     {240, 320, "240x320"},
+    {208, 208, "208x208"},
     {176, 220, "176x220"},
     {176, 208, "176x208"},
     {128, 160, "128x160"},
@@ -41,9 +42,9 @@ typedef struct QuirkRule {
 } QuirkRule;
 
 static const QuirkRule g_quirks[] = {
-    {"2-fast-2-furious", 176, 208, PRESENT_FIT,   PG_PRESET_NOKIA},
-    {"2 fast 2 furious", 176, 208, PRESENT_FIT,   PG_PRESET_NOKIA},
-    {"2fast",            176, 208, PRESENT_FIT,   PG_PRESET_NOKIA},
+    {"2-fast-2-furious", 208, 208, PRESENT_FIT,   PG_PRESET_NOKIA},
+    {"2 fast 2 furious", 208, 208, PRESENT_FIT,   PG_PRESET_NOKIA},
+    {"2fast",            208, 208, PRESENT_FIT,   PG_PRESET_NOKIA},
     {"bounce",           176, 208, PRESENT_FIT,   PG_PRESET_NOKIA},
     {"gravity defied",   240, 320, PRESENT_ROT90, PG_PRESET_NOKIA},
     {"gothic",           240, 320, PRESENT_ROT90, PG_PRESET_NOKIA},
