@@ -1,8 +1,8 @@
 # Build outputs, SDK caches & local artifacts
-build/
-release/
-.sdk/
-rms/
+/build/
+/release/
+/.sdk/
+/rms/
 *.o
 *.a
 *.elf
@@ -10,10 +10,11 @@ rms/
 *.ppm
 *.wav
 
-# Generated PNG previews (keep tracked icon & docs screenshots)
+# Generated PNG previews (keep tracked icon, test resources & docs screenshots)
 *.png
 !assets/*.png
 !docs/screenshots/*.png
+!tests/**/res/*.png
 
 # Internal AI/agent notes & dev logs (never commit)
 AGENTS.md
