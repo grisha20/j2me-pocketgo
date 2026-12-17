@@ -1,0 +1,30 @@
+# Build outputs, SDK caches & local artifacts
+build/
+release/
+.sdk/
+rms/
+*.o
+*.a
+*.elf
+*.exe
+*.ppm
+*.wav
+
+# Generated PNG previews (keep tracked icon & docs screenshots)
+*.png
+!assets/*.png
+!docs/screenshots/*.png
+
+# Internal AI/agent notes & dev logs (never commit)
+AGENTS.md
+SPEC.md
+docs/GOTCHAS.md
+
+# OS / Python / temporary files
+.DS_Store
+Thumbs.db
+nul
+*.log
+*.tmp
+__pycache__/
+*.pyc

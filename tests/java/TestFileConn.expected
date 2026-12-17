@@ -1,0 +1,11 @@
+fc=1.0
+m3g=1.1
+root=SDCard/
+dir_exists=true isdir=true
+size=14 exists=true
+read=PocketGo-JSR75
+entry=hello.txt
+renamed=moved.txt exists=true
+after_del=false
+dir_after_del=false
+traversal_blocked=true

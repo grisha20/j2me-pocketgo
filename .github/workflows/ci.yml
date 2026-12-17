@@ -1,0 +1,117 @@
+name: CI — Host & MiyooCFW SDK
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  host-tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Cache Zig SDK (Windows)
+        if: runner.os == 'Windows'
+        uses: actions/cache@v4
+        with:
+          path: .sdk
+          key: zig-0.13.0-${{ runner.os }}-${{ runner.arch }}
+
+      - name: Setup Zig (Windows)
+        if: runner.os == 'Windows'
+        run: python tools/sdk.py --zig
+
+      - name: Check Python scripts and SDK detection
+        run: |
+          python -m py_compile build.py tools/sdk.py tools/make_icon.py tools/smoke_games.py
+          python build.py doctor
+
+      - name: Build classlib + host and run automated test suite (8/8)
+        run: python build.py test
+
+  miyoo-docker-sdk:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: uclibc
+            image: miyoocfw/toolchain-shared-uclibc:latest
+            expected_linker: ld-uClibc
+          - name: musl
+            image: miyoocfw/toolchain-shared-musl:latest
+            expected_linker: ld-musl
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Cache Zig SDK (Linux)
+        uses: actions/cache@v4
+        with:
+          path: .sdk
+          key: zig-0.13.0-${{ runner.os }}-${{ runner.arch }}
+
+      - name: Extract MiyooCFW Docker toolchain to /opt/miyoo
+        env:
+          TC_IMAGE: ${{ matrix.image }}
+        run: |
+          docker pull "$TC_IMAGE"
+          docker create --name miyoo_tc "$TC_IMAGE"
+          sudo docker cp miyoo_tc:/opt/miyoo /opt/miyoo
+          docker rm miyoo_tc
+          sudo chown -R "$(id -u):$(id -g)" /opt/miyoo || true
+
+      - name: Setup Zig and verify /opt/miyoo detection
+        run: |
+          python3 tools/sdk.py --zig
+          python3 build.py doctor
+
+      - name: Build MiyooCFW release package
+        run: python3 build.py release --suffix ${{ matrix.name }}
+
+      - name: Verify ARM ELF header, dynamic linker, and zero libstdc++ dependency
+        env:
+          EXPECTED_LINKER: ${{ matrix.expected_linker }}
+        run: |
+          python3 - <<'PY'
+          import os, subprocess
+          elf = "build/miyoo/j2me_pocketgo.elf"
+          f_out = subprocess.check_output(["file", elf], text=True)
+          r_out = subprocess.check_output(["readelf", "-h", "-l", "-d", elf], text=True)
+          print(f_out.strip())
+          assert "ELF 32-bit LSB" in f_out and "ARM" in f_out, f"Unexpected ELF: {f_out}"
+          expected = os.environ["EXPECTED_LINKER"]
+          assert expected in r_out, f"Missing expected linker {expected}:\n{r_out}"
+          assert "libstdc++" not in r_out, f"Unexpected libstdc++ dependency:\n{r_out}"
+          print(f"[OK] Verified {elf} ({expected}, no libstdc++)")
+          PY
+
+      - name: Upload MiyooCFW build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: j2me-pocketgo-miyoo-${{ matrix.name }}
+          path: release/j2me-pocketgo-miyoo-${{ matrix.name }}.zip

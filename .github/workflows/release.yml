@@ -1,0 +1,124 @@
+name: Release MiyooCFW Packages
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  verify-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-java@v5
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+      - name: Run full host test suite (8/8)
+        run: python3 build.py test
+
+  build-miyoo:
+    needs: verify-tests
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: uclibc
+            image: miyoocfw/toolchain-shared-uclibc:latest
+            expected_linker: ld-uClibc
+          - name: musl
+            image: miyoocfw/toolchain-shared-musl:latest
+            expected_linker: ld-musl
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Cache Zig SDK
+        uses: actions/cache@v4
+        with:
+          path: .sdk
+          key: zig-0.13.0-${{ runner.os }}-${{ runner.arch }}
+
+      - name: Extract MiyooCFW toolchain
+        env:
+          TC_IMAGE: ${{ matrix.image }}
+        run: |
+          docker pull "$TC_IMAGE"
+          docker create --name miyoo_tc "$TC_IMAGE"
+          sudo docker cp miyoo_tc:/opt/miyoo /opt/miyoo
+          docker rm miyoo_tc
+          sudo chown -R "$(id -u):$(id -g)" /opt/miyoo || true
+
+      - name: Setup Zig and build release zip
+        run: |
+          python3 tools/sdk.py --zig
+          python3 build.py release --suffix ${{ matrix.name }}
+
+      - name: Verify output ELF
+        env:
+          EXPECTED_LINKER: ${{ matrix.expected_linker }}
+        run: |
+          file build/miyoo/j2me_pocketgo.elf | grep -q "ELF 32-bit LSB"
+          readelf -l build/miyoo/j2me_pocketgo.elf | grep -q "$EXPECTED_LINKER"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: j2me-pocketgo-miyoo-${{ matrix.name }}.zip
+          path: release/j2me-pocketgo-miyoo-${{ matrix.name }}.zip
+
+  publish-release:
+    needs: build-miyoo
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: Generate SHA256SUMS and extract CHANGELOG notes
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          (cd release-assets && sha256sum *.zip > SHA256SUMS.txt)
+          python3 - <<'PY'
+          import os, re
+          from pathlib import Path
+          tag = os.environ["TAG"]
+          text = Path("CHANGELOG.md").read_text(encoding="utf-8")
+          m = re.search(rf"^## {re.escape(tag)}\b.*?(?=^## v|\Z)", text, re.M | re.S)
+          notes = m.group(0).strip() if m else f"Release {tag}"
+          notes += (
+              "\n\n### Installation (MiyooCFW)\n"
+              "- **MiyooCFW 2.0.0-beta / 1.3.3 (uClibc, recommended):** download `j2me-pocketgo-miyoo-uclibc.zip`.\n"
+              "- **MiyooCFW shared-musl builds:** download `j2me-pocketgo-miyoo-musl.zip`.\n"
+              "- Extract to the root of your SD card main partition (`/mnt/`), copy `.jar` / `.jad` games into `/mnt/roms/J2ME/`, and launch **J2ME PocketGo** from `Emulators`.\n"
+          )
+          Path("release_notes.md").write_text(notes + "\n", encoding="utf-8")
+          PY
+
+      - name: Attach release packages
+        uses: softprops/action-gh-release@v2
+        with:
+          name: ${{ github.ref_name }}
+          body_path: release_notes.md
+          files: release-assets/*
