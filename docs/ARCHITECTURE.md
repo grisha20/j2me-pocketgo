@@ -1,7 +1,7 @@
-# j2me-pocketgo — Архитектура и карта модулей
+# j2me-pocketgo - Архитектура и карта модулей
 
-Standalone-эмулятор J2ME (`.jar` / `.jad`) для **BittBoy PocketGo v1** (`Allwinner F1C100s`, `ARM926EJ-S / ARMv5TE`, 32 МБ RAM / ~23 МБ свободно, без FPU, 320×240 RGB565, MiyooCFW uClibc + SDL 1.2).
-Ядро JVM — **`mostazaniikkkk/Nano-Java` v2.0** (`CC0-1.0`), адаптированное под нативный RGB565 и платформенный слой PocketGo v1.
+Standalone-эмулятор J2ME (`.jar` / `.jad`) для BittBoy PocketGo v1 (`Allwinner F1C100s`, `ARM926EJ-S / ARMv5TE`, 32 МБ RAM / ~23 МБ свободно, без FPU, 320×240 RGB565, MiyooCFW uClibc + SDL 1.2).
+Ядро JVM - `mostazaniikkkk/Nano-Java` v2.0 (`CC0-1.0`), адаптированное под нативный RGB565 и платформенный слой PocketGo v1.
 
 ---
 
@@ -24,7 +24,7 @@ Standalone-эмулятор J2ME (`.jar` / `.jad`) для **BittBoy PocketGo v1*
 
 ## 2. Карта модулей
 
-### Ядро JVM (`src/vm/` — upstream Nano-Java v2.0, CC0-1.0)
+### Ядро JVM (`src/vm/` - upstream Nano-Java v2.0, CC0-1.0)
 | Файл | Назначение | Ключевые точки входа |
 |---|---|---|
 | `vm.h`, `vm.c` | Состояние VM, загрузка `classlib.jar` и `.jar` приложения, запуск `main()` / MIDlet | `vm_init`, `vm_add_jar`, `vm_run_main`, `vm_shutdown` |
@@ -39,17 +39,17 @@ Standalone-эмулятор J2ME (`.jar` / `.jad`) для **BittBoy PocketGo v1*
 | Файл | Назначение | Ключевые точки входа |
 |---|---|---|
 | `midp.h`, `midp.c` | Инициализация MIDP, регистрация всех нативов `lcdui`/`storage`/`audio`/`events` | `midp_init` |
-| `gfx.h`, `gfx.c` | Нативный **RGB565** 2D-растеризатор (0 `float`/`double`: fixed-point `gfx_arc`, 32-бит `fill_span16`, Q16.16 `gfx_fill_triangle`, быстрые пути `gfx_blit` для `TRANS_NONE`/`TRANS_MIRROR`) | `gfx_pack`, `gfx_blend`, `gfx_blit`, `gfx_arc` |
+| `gfx.h`, `gfx.c` | Нативный RGB565 2D-растеризатор (0 `float`/`double`: fixed-point `gfx_arc`, 32-бит `fill_span16`, Q16.16 `gfx_fill_triangle`, быстрые пути `gfx_blit` для `TRANS_NONE`/`TRANS_MIRROR`) | `gfx_pack`, `gfx_blend`, `gfx_blit`, `gfx_arc` |
 | `natives_lcdui.c`, `events.c`, `font.c`, `font_data.c` | `Canvas`/`GameCanvas`/`DirectGraphics`, очередь событий, растровый шрифт | `font_draw`, `midp_push_key` |
-| `natives_storage.c` | `RecordStore` (RMS) поверх `pal_storage_*` | — |
+| `natives_storage.c` | `RecordStore` (RMS) поверх `pal_storage_*` | - |
 | `natives_fs.c` | Безопасная песочница JSR-75 `FileConnection` (`<pal_data_dir()>/fs/`, блокировка `..` traversal) | `midp_fs_init` |
-| `natives_audio.c` | Нативный мост JSR-135 (`PlayerImpl`) и Nokia `Sound` к `src/audio/media.c` | — |
+| `natives_audio.c` | Нативный мост JSR-135 (`PlayerImpl`) и Nokia `Sound` к `src/audio/media.c` | - |
 | `util/inflate.c`, `zip.c`, `png.c` | Дефлятор, ZIP-ридер, декодер PNG → RGB565 + 1-битная/8-битная альфа | `zip_open`, `png_decode` |
 
 ### Аудио (`src/audio/`, `src/third_party/opencore-amr/`)
 | Файл | Назначение | Ключевые точки входа |
 |---|---|---|
-| `media.c` | Менеджер плееров: WAV (PCM/ADPCM/u-law/A-law), MIDI, Nokia tone, **AMR-NB (`#!AMR\n`)** | `media_decode`, `media_free` |
+| `media.c` | Менеджер плееров: WAV (PCM/ADPCM/u-law/A-law), MIDI, Nokia tone, AMR-NB (`#!AMR\n`) | `media_decode`, `media_free` |
 | `synth.c`, `waves.h` | Лёгкий General MIDI синтезатор (15 КБ) | `synth_render` |
 | `mixer.h`, `mixer.c` | Целочисленный 16-канальный микшер (0 float, 0 делений в цикле; 22050 Гц mono на Miyoo / 32768 Гц stereo на Host) | `mixer_init`, `mixer_render_mono`, `mixer_set_paused` |
 | `third_party/opencore-amr/` | OpenCORE AMR-NB декодер (`Apache-2.0`), собирается в кэшируемый `libamrnb.a` с ARMv5TE DSP | `amrnb_dec_init/decode/exit` |
@@ -58,7 +58,7 @@ Standalone-эмулятор J2ME (`.jar` / `.jad`) для **BittBoy PocketGo v1*
 | Файл | Назначение | Ключевые точки входа |
 |---|---|---|
 | `m3g_bridge.h`, `m3g_bridge.c` | Zero-copy мост `Nano-Java` ↔ C++ M3G/Mascot (прямые указатели `ARRAY_DATA` из неперемещаемого хипа, слоты `Image`, `cZlibInflate` поверх `inflate.c`) | `m3g_bridge_init`, `m3g_bridge_shutdown` |
-| `m3g_compat.h` | Тонкий адаптер (`MidpImage`, `MidpTexMip`, `midp_argb_to_565`, `midp_fill_span_565`) | — |
+| `m3g_compat.h` | Тонкий адаптер (`MidpImage`, `MidpTexMip`, `midp_argb_to_565`, `midp_fill_span_565`) | - |
 | `midp_m3g_{context,pipeline,raster,chunks,skinning}.cpp` | Fixed-point 3D-рендерер из `jar2pocketgo` (перспективно-корректный растеризатор, мипмапы, скиннинг M3G и Mascot Capsule v3, 0 FPU) | `midp_3d_*` |
 
 ### Общий платформенный слой (`src/platform/common/`)
@@ -101,8 +101,8 @@ present_frame() ──▶ [320×240 1:1? → memcpy прямо в /dev/fb0 (ил
                 ──▶ [FIT/STRETCH/CENTER → LUT-масштаб в g_hw_fb + HUD + memcpy → /dev/fb0]
 ```
 
-**Целевой бюджет RAM (из ~23 МБ свободной ОЗУ на MiyooCFW):**
-- Код бинарника `j2me_pocketgo.elf` + BSS (`g_hw_fb` 150 КБ, микшер/аудио ~64 КБ): **~0.5 МБ**
-- Виртуальный экран + `classlib.jar` в памяти + структуры классов/ZIP: **~1.5–2.5 МБ**
-- Java-хип (`--heap`, по умолчанию **8 МБ**, до 12 МБ для тяжёлых 3D-игр): **8–12 МБ**
-- Итоговый целевой `VmRSS`: **≤ 12–15 МБ** (запас ≥ 8 МБ до OOM-killer).
+Целевой бюджет RAM (из ~23 МБ свободной ОЗУ на MiyooCFW):
+- Код бинарника `j2me_pocketgo.elf` + BSS (`g_hw_fb` 150 КБ, микшер/аудио ~64 КБ): ~0.5 МБ
+- Виртуальный экран + `classlib.jar` в памяти + структуры классов/ZIP: ~1.5–2.5 МБ
+- Java-хип (`--heap`, по умолчанию 8 МБ, до 12 МБ для тяжёлых 3D-игр): 8–12 МБ
+- Итоговый целевой `VmRSS`: ≤ 12–15 МБ (запас ≥ 8 МБ до OOM-killer).
