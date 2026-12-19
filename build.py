@@ -479,7 +479,7 @@ def build_release(suffix: str = "") -> Path:
 
     emu_dir = stage / "emus" / "j2me-pocketgo"
     gmenu_dir = stage / "gmenu2x" / "sections" / "emulators"
-    roms_dir = stage / "roms" / "J2ME"
+    roms_dir = stage / "roms" / "JAVA"
     for d in (emu_dir, gmenu_dir, roms_dir):
         d.mkdir(parents=True, exist_ok=True)
 
@@ -496,14 +496,17 @@ def build_release(suffix: str = "") -> Path:
         "description=Standalone J2ME / 3D M3G Emulator\n"
         "icon=/mnt/emus/j2me-pocketgo/j2me-pocketgo.png\n"
         "exec=/mnt/emus/j2me-pocketgo/j2me_pocketgo.elf\n"
-        "params=--roms /mnt/roms/J2ME\n"
+        "params=--roms /mnt/roms/JAVA\n"
         "clock=702\n"
     )
     (gmenu_dir / "j2me-pocketgo").write_bytes(shortcut.encode("utf-8"))
 
     roms_readme = (
-        "Copy your .jar / .jad J2ME games into /mnt/roms/J2ME.\n"
-        "Положите ваши J2ME-игры (.jar / .jad) в /mnt/roms/J2ME.\n"
+        "Copy your .jar / .jad J2ME games into /mnt/roms/JAVA (/mnt/roms/J2ME also works as fallback).\n"
+        "Положите ваши J2ME-игры (.jar / .jad) в /mnt/roms/JAVA (/mnt/roms/J2ME тоже поддерживается).\n"
+        "\n"
+        "If copying files manually instead of unzipping directly on the device, run:\n"
+        "  chmod +x /mnt/emus/j2me-pocketgo/j2me_pocketgo.elf\n"
         "\n"
         "In-game hotkeys:\n"
         "  START+SELECT / RESET : Pause menu (scale, ROT90, presets, remap, save .ini)\n"

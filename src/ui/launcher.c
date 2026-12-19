@@ -381,6 +381,8 @@ void launcher_default_dir(const GlobalConfig *gc, const char *base_dir,
         return;
     }
     static const char *const candidates[] = {
+        "/mnt/roms/JAVA",
+        "/mnt/Roms/JAVA",
         "/mnt/roms/J2ME",
         "/mnt/Roms/J2ME",
         "/mnt/games/j2me",

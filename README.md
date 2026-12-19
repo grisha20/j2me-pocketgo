@@ -2,7 +2,7 @@
 
 English | [Русский](README.ru.md)
 
-J2ME emulator that runs `.jar` / `.jad` games directly on Allwinner F1C100s handhelds with MiyooCFW (BittBoy PocketGo v1, BittBoy v3/v3.5, PowKiddy Q90/V90/Q20 mini). Put games into `/mnt/roms/J2ME/` and launch them from gmenu2x, no PC conversion needed.
+J2ME emulator that runs `.jar` / `.jad` games directly on Allwinner F1C100s handhelds with MiyooCFW (BittBoy PocketGo v1, BittBoy v3/v3.5, PowKiddy Q90/V90/Q20 mini). Put games into `/mnt/roms/JAVA/` and launch them from gmenu2x, no PC conversion needed.
 
 The VM is based on [Nano-Java](https://github.com/mostazaniikkkk/Nano-Java) v2.0. On top of it there is a fixed-point JSR-184 (M3G) and Mascot Capsule v3 renderer, direct `/dev/fb0` output with tiled ROT90 for portrait games, OpenCORE AMR-NB, JSR-75 FileConnection, Nokia/Motorola/Samsung/Siemens APIs and a built-in launcher.
 
@@ -41,7 +41,13 @@ More details in [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md).
 
 ## Installation
 
-Download `j2me-pocketgo-miyoo-uclibc.zip` from [Releases](https://github.com/grisha20/j2me-pocketgo/releases) (use the `musl` zip only if your firmware is a shared-musl build). Extract it to the root of the SD card main partition, copy games into `/mnt/roms/J2ME/` and start J2ME PocketGo from the Emulators section.
+Download `j2me-pocketgo-miyoo-uclibc.zip` from [Releases](https://github.com/grisha20/j2me-pocketgo/releases) (use the `musl` zip only if your firmware is a shared-musl build). Extract it to the root of the SD card main partition, copy games into `/mnt/roms/JAVA/` (`/mnt/roms/J2ME/` also works if `/mnt/roms/JAVA/` is absent) and start J2ME PocketGo from the Emulators section.
+
+If you copy files manually instead of unzipping directly on the device, restore the executable bit on the binary (manual copies can reset permissions to 644):
+
+```bash
+chmod +x /mnt/emus/j2me-pocketgo/j2me_pocketgo.elf
+```
 
 ## Controls
 

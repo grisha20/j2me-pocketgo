@@ -57,6 +57,6 @@
 | `RacingTime2_m3g.jar` | JSR-184 M3G (240×320, `--heap 12`) | OK (3D меню `Race now`) | *проверено на Host* | - | - | - | Лог: `RT2: 3D rendered with M3G` |
 | `1071_tomb_raider_und.jar` | JSR-184 M3G (360×400 `fit`) | OK (`Eidos Mobile`, `rc=0`) | *проверено на Host* | - | - | - | Авто-квирк `360x400 fit` в `game_config.c` |
 | `fifa_2011_320x240_nokia_e71_s60v3.jar` | JSR-184 / Vendor / BT (320×240) | OK (`EA SPORTS`, `rc=0`) | *проверено на Host* | - | 3866 КБ | - | Работают стабы `javax.bluetooth.*` |
-| `fishlabs_rmp_ru_n95_v1_0_1.jar` (*Rally Master Pro 3D*) | JSR-184 M3G (320×240 `fit`) | OK (3D-ландшафт + меню RU) | 19.3–22.1 FPS *(3D трасса)* / 50 FPS *(меню)* | 1.8 мс | 998 КБ | 7.5 МБ (`7692K`) | Живой 3D `/dev/fb0` проверен (`rally_master_pro.png`), залит в `/mnt/roms/J2ME/` |
+| `fishlabs_rmp_ru_n95_v1_0_1.jar` (*Rally Master Pro 3D*) | JSR-184 M3G (320×240 `fit`) | OK (3D-ландшафт + меню RU) | 19.3–22.1 FPS *(3D трасса)* / 50 FPS *(меню)* | 1.8 мс | 998 КБ | 7.5 МБ (`7692K`) | Живой 3D `/dev/fb0` проверен (`rally_master_pro.png`) |
 
 > Для игр, где важна максимальная скорость, есть AOT-вариант [jar2pocketgo](https://github.com/grisha20/jar2pocketgo).

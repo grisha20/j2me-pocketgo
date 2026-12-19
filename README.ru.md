@@ -2,7 +2,7 @@
 
 [English](README.md) | Русский
 
-Эмулятор J2ME, который запускает `.jar` / `.jad` игры прямо на консолях с Allwinner F1C100s и MiyooCFW (BittBoy PocketGo v1, BittBoy v3/v3.5, PowKiddy Q90/V90/Q20 mini). Кладёте игры в `/mnt/roms/J2ME/` и запускаете из gmenu2x, без конвертации на ПК.
+Эмулятор J2ME, который запускает `.jar` / `.jad` игры прямо на консолях с Allwinner F1C100s и MiyooCFW (BittBoy PocketGo v1, BittBoy v3/v3.5, PowKiddy Q90/V90/Q20 mini). Кладёте игры в `/mnt/roms/JAVA/` и запускаете из gmenu2x, без конвертации на ПК.
 
 Виртуальная машина основана на [Nano-Java](https://github.com/mostazaniikkkk/Nano-Java) v2.0. Поверх неё добавлены целочисленный рендер JSR-184 (M3G) и Mascot Capsule v3, вывод напрямую в `/dev/fb0` с тайловым поворотом ROT90 для портретных игр, OpenCORE AMR-NB, JSR-75 FileConnection, API Nokia/Motorola/Samsung/Siemens и встроенный лаунчер.
 
@@ -41,7 +41,13 @@
 
 ## Установка
 
-Скачайте `j2me-pocketgo-miyoo-uclibc.zip` из [Releases](https://github.com/grisha20/j2me-pocketgo/releases) (архив `musl` нужен только для прошивок на shared-musl). Распакуйте в корень основного раздела SD-карты, положите игры в `/mnt/roms/J2ME/` и запустите J2ME PocketGo из раздела Emulators.
+Скачайте `j2me-pocketgo-miyoo-uclibc.zip` из [Releases](https://github.com/grisha20/j2me-pocketgo/releases) (архив `musl` нужен только для прошивок на shared-musl). Распакуйте в корень основного раздела SD-карты, положите игры в `/mnt/roms/JAVA/` (`/mnt/roms/J2ME/` тоже подхватывается, если `/mnt/roms/JAVA/` нет) и запустите J2ME PocketGo из раздела Emulators.
+
+Если копируете файлы вручную, а не распаковываете архив прямо на консоли, верните права на запуск (при копировании они часто сбрасываются в 644):
+
+```bash
+chmod +x /mnt/emus/j2me-pocketgo/j2me_pocketgo.elf
+```
 
 ## Управление
 

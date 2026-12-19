@@ -110,7 +110,8 @@ jobs:
           notes += (
               "\n\n### Install\n"
               "Use `j2me-pocketgo-miyoo-uclibc.zip` for MiyooCFW 2.0.0-beta and 1.3.3, `j2me-pocketgo-miyoo-musl.zip` for shared-musl builds. "
-              "Extract to the SD card root, put games into `/mnt/roms/J2ME/` and start J2ME PocketGo from Emulators.\n"
+              "Extract to the SD card root, put games into `/mnt/roms/JAVA/` and start J2ME PocketGo from Emulators. "
+              "If you copy files manually instead of unzipping directly on the device, set the executable bit (`chmod +x /mnt/emus/j2me-pocketgo/j2me_pocketgo.elf`), since manual copies reset new files to 644.\n"
           )
           Path("release_notes.md").write_text(notes + "\n", encoding="utf-8")
           PY
